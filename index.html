@@ -19,10 +19,10 @@ button:disabled{cursor:default}
 .gold{background:linear-gradient(#fff18b,#ffbc25);color:#421559;box-shadow:0 .19em #da6d29,0 .31em #300957;border-color:#fff3ab}
 .pink{background:linear-gradient(#ff669c,#eb2676);box-shadow:0 .19em #a51865,0 .31em #300957}
 img{width:1.35em;height:1.35em;object-fit:contain;pointer-events:none;vertical-align:middle}
-.wheel{width:min(43vw,71vh);aspect-ratio:1;position:relative;filter:drop-shadow(0 .46em .05em #1a09499c)}
-#spin{width:100%;height:100%;border-radius:50%;border:.85em solid #42186e;box-shadow:0 0 0 .22em #ffa833,inset 0 0 0 .18em #fff4ad;transition:transform 2.7s cubic-bezier(.15,.7,.12,1)}
+.wheel{width:min(43vw,71vh);height:min(43vw,71vh);position:relative;filter:drop-shadow(0 .46em .05em #1a09499c)}
+#spin{position:relative;width:100%;height:100%;border-radius:50%;border:.85em solid #42186e;box-shadow:0 0 0 .22em #ffa833,inset 0 0 0 .18em #fff4ad;transition:transform 2.7s cubic-bezier(.15,.7,.12,1)}
 #spin img,.bulb,.hub,.pointer{position:absolute;transform:translate(-50%,-50%)}
-#spin img{width:20%;height:20%;filter:drop-shadow(0 .12em .02em #42156660)}
+#spin img{transition:transform 2.7s cubic-bezier(.15,.7,.12,1);width:20%;height:20%;filter:drop-shadow(0 .12em .02em #42156660)}
 .bulb{width:2.2%;height:2.2%;background:#fffbd5;border-radius:50%;box-shadow:0 0 .32em #ffce47}
 .hub{left:50%;top:50%;width:28%;height:28%;background:#441789;border:.24em solid #ffed7b;border-radius:50%;display:grid;place-items:center;box-shadow:0 .17em #972838}
 .hub img{width:70%;height:70%}.pointer{top:2%;left:50%;width:13%;height:15%;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -38,7 +38,7 @@ small{font-size:.72em;color:#eadfff}.big{font-size:2em;color:#ffea73}
 .pop{animation:bounce .36s}@keyframes bounce{50%{transform:scale(1.13)}}
 .fall{animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(115vh) rotate(600deg)}}
 a{color:white}.list{max-width:86vw;line-height:1.6}.list button{margin:.3em}
-@media(max-aspect-ratio:1/1){body{font-size:4vw}.hero{flex-direction:column-reverse}.left{width:90vw}h1{font-size:9vw}.wheel{width:min(56vw,37vh)}header{font-size:.74em}.picture{width:58vw;height:58vw}}
+@media(max-aspect-ratio:1/1){body{font-size:4vw}.hero{flex-direction:column-reverse}.left{width:90vw}h1{font-size:9vw}.wheel{width:min(56vw,37vh);height:min(56vw,37vh)}header{font-size:.74em}.picture{width:58vw;height:58vw}}
 #sketch svg{width:86%;margin:7%}#sketch{display:grid;place-items:center}
 @media(min-aspect-ratio:1/1){.left{width:min(45vw,84vh)}h1{font-size:min(4.85vw,9vh)}}
 #pause{position:fixed;inset:0;background:#240953f5;display:grid;place-content:center;gap:1.5em;z-index:20}
@@ -112,7 +112,7 @@ function levelsUI(f){return row(ages.map((x,i)=>b(x,'level='+i+';'+f,i===level?'
 function catalog(){mode=0;page('<h2>Мини-игры</h2>'+levelsUI('catalog()')+'<div class=list>'+games.map((x,i)=>b(icon(symbols[i])+x,'single='+i+';start()')).join('')+'</div>'+back)}
 function start(){savePrefs();tone(440);players=mode?amount:1;awards=arr(players,()=>arr(7,()=>0));score=arr(players,()=>0);round=turn=0;historySet=[];plan=single>=0?[single]:[...mix(games.keys()),Math.floor(Math.random()*7)];spin()}
 function spin(){g=plan[round];if(single>=0)return ready();page('<div class=hero><div class=left><h2>'+(round===7?'Суперфинал × 2':'Раунд '+(round+1)+' из 8')+'</h2>'+ranking()+b('Крутить колесо','rotate(this)','gold')+back+'</div>'+wheel()+'</div>');say(round===7?1:0)}
-function rotate(el){el.disabled=true;el.textContent='Что выпадет?';$('spin').style.transform='rotate('+(1440-g*360/7)+'deg)';arr(16,i=>later(()=>tone(440+i*22,.08),i*i*10));later(ready,2850)}
+function rotate(el){el.disabled=true;el.textContent='Что выпадет?';let angle=1440-g*360/7;$('spin').style.transform='rotate('+angle+'deg)';for(let img of $('spin').querySelectorAll('img'))img.style.transform='translate(-50%,-50%) rotate('+-angle+'deg)';arr(16,i=>later(()=>tone(440+i*22,.08),i*i*10));later(ready,2850)}
 function ranking(){return row(score.map((s,i)=>tag(icon(mode?avatars[i]:'⭐')+(mode?names[i]+' · ':'')+s)).join(''))}
 function ready(){d=mode?levels[turn]:level;points=100;let who=mode?'Пульт берёт '+names[turn]:'Играем вместе';page('<div class=big>'+icon(mode?avatars[turn]:symbols[g])+'</div><h2>'+who+'</h2>'+tag(icon(symbols[g])+games[g]+' · '+ages[d])+row(back+b('Начать','play()','gold')));say(mode?2+turn:6)}
 let answer,tiles,openCards,matched,targets,stage
